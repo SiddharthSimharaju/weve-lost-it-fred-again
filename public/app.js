@@ -178,19 +178,14 @@ addEventListener('keydown', startOnFirstGesture);
 // ---- The face pointer --------------------------------------------------------
 
 const face = $('#face');
-let fx = 0, fy = 0, queued = false;
+let fx = 0, fy = 0;
 addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return;
-  document.documentElement.classList.add('face-on');
   fx = e.clientX;
   fy = e.clientY;
-  if (!queued) {
-    queued = true;
-    requestAnimationFrame(() => {
-      face.style.transform = `translate3d(${fx}px, ${fy}px, 0)`;
-      queued = false;
-    });
-  }
+  // Position first, then reveal, so it never flashes at the top-left corner.
+  face.style.transform = `translate3d(${fx}px, ${fy}px, 0)`;
+  document.documentElement.classList.add('face-on');
 });
 document.documentElement.addEventListener('mouseleave', () => document.documentElement.classList.remove('face-on'));
 

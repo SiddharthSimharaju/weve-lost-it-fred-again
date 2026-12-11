@@ -4,3 +4,4 @@ data/listings.json
 data/visits.json
 .vercel
 .env.local
+.env*.local

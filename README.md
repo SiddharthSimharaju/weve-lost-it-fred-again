@@ -1,6 +1,6 @@
 # We've lost it
 
-A calm, benji.org-style board of people buying and selling Fred again.. tickets on X.
+A calm, benji.org-style board of people buying and selling Fred again tickets on X.
 Filter by Selling/Buying, city and event date. Each row links to the original post.
 
     npm start        # http://localhost:4747
