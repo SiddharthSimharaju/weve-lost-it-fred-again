@@ -21,7 +21,8 @@ function el(tag, attrs = {}, text) {
   return n;
 }
 
-const dateMatch = (l, value) => value === 'all' || l.eventDate === value;
+// 'early' is the one pill that holds every past day.
+const dateMatch = (l, value) => value === 'all' || (value === 'early' ? l.done : l.eventDate === value);
 
 function matches(l, skip) {
   return (skip === 'type' || state.type === 'all' || l.type === state.type)
@@ -77,15 +78,24 @@ function render() {
   renderPills('city', [['all', 'All cities'], ...cities.map((c) => [c, c])]);
   const uniq = (rows) => [...new Set(rows.map((l) => l.eventDate).filter(Boolean))];
   const dates = uniq(upcoming).sort();
-  const pastDates = uniq(data.listings.filter((l) => l.done)).sort().reverse();
-  renderPills('date', [['all', 'Any date'], ...dates.map((d) => [d, fmtDate(d)]), ...pastDates.map((d) => [d, fmtDate(d), 'past'])]);
-  renderDateNote(pastDates);
+  const pastDates = uniq(data.listings.filter((l) => l.done)).sort();
+  if (pastDates.includes(state.date)) state.date = 'early'; // an old link to a single past day
+  renderPills('date', [['all', 'Any date'], ...dates.map((d) => [d, fmtDate(d)]), ...(pastDates.length ? [['early', 'Early bird', 'past']] : [])]);
+  renderDateNote();
 
   const list = $('#list');
   list.replaceChildren();
   const shown = data.listings.filter((l) => matches(l));
   if (!shown.length) {
     list.append(el('p', { class: 'empty' }, data.listings.length ? 'Nothing matches those filters.' : 'No posts yet.'));
+    return;
+  }
+  if (state.date === 'early') {
+    // One section per day, oldest first, each with its own count.
+    for (const d of pastDates) {
+      const rows = shown.filter((l) => l.eventDate === d);
+      if (rows.length) list.append(section(fmtDate(d), rows, 'done'));
+    }
     return;
   }
   for (const [type, heading] of [['selling', 'Selling'], ['buying', 'Buying']]) {
@@ -97,18 +107,14 @@ function render() {
   if (done.length) list.append(section('Earlier', done, 'done'));
 }
 
-// Picking a date that has already happened gets a little heckle, then the tickets below it.
-function renderDateNote(pastDates) {
+// The early bird tab gets a little heckle above its tickets.
+function renderDateNote() {
   const box = $('#dateNote');
-  if (!pastDates.includes(state.date)) {
+  if (state.date !== 'early') {
     box.hidden = true;
     return;
   }
-  const [y, m, d] = state.date.split('-').map(Number);
-  const ist = new Date(Date.now() + 5.5 * 3600000);
-  const days = Math.round((Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()) - Date.UTC(y, m - 1, d)) / 86400000);
-  const when = days <= 0 ? 'literally just ended' : days === 1 ? 'was yesterday' : `was ${days} days ago`;
-  box.replaceChildren(el('strong', {}, `Pretty early, huh? That show ${when}.`), el('span', {}, "Here's what people were buying and selling anyway."));
+  box.replaceChildren(el('strong', {}, 'Pretty early, huh? These shows are already behind us.'), el('span', {}, "Here's what people were buying and selling anyway."));
   box.hidden = false;
 }
 

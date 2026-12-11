@@ -17,9 +17,9 @@ clearly labelled sample rows.
 
 ## Past dates
 
-A listing whose concert day has passed (or it is after 9pm IST on the day) stays for 7 days, struck through
-and dimmed, buried at the bottom under "Earlier". Each past day also gets a plain date pill (e.g. "11 Dec");
-picking one shows a small heckle ("Pretty early, huh?") and that day's tickets below it.
+A listing whose concert day has passed (or it is after 9pm IST on the day) stays for 7 days, struck through and
+dimmed. In the normal list they are buried at the bottom under "Earlier". The single "Early bird" pill under Date
+shows only them, with a small heckle ("Pretty early, huh?") and one section per day, each with its count.
 
 ## Visitor count
 
