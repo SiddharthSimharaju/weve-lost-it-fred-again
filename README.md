@@ -24,7 +24,7 @@ shows only them, with a small heckle ("Pretty early, huh?") and one section per 
 ## Visitor count
 
 Each browser gets a random id in localStorage and a number from the server, in order ("12th person
-lost"). Only the id and number are stored, in `data/visits.json`. No IP addresses are kept.
+lost", counting from the 100th). Only the id and number are stored, in `data/visits.json`. No IP addresses are kept.
 
 ## Music
 

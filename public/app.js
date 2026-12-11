@@ -222,12 +222,12 @@ const ordinal = (n) => {
 
 const showLost = (n) => {
   const lost = $('#lost');
-  lost.textContent = n === 1 ? 'first to lose it' : n === 69 ? '69th person lost (nice)' : `${ordinal(n)} person lost`;
+  lost.textContent = n === 420 ? '420th person lost (nice)' : `${ordinal(n)} person lost`;
   lost.hidden = false;
 };
 
 async function countMe() {
-  const saved = Number(localStorage.getItem('lost-n'));
+  const saved = Number(localStorage.getItem('lost-n2'));
   if (saved > 0) return showLost(saved); // already counted, no request needed
   let id = localStorage.getItem('lost-id');
   if (!id) {
@@ -238,7 +238,7 @@ async function countMe() {
     const res = await fetch('/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
     if (!res.ok) throw new Error();
     const { n } = await res.json();
-    localStorage.setItem('lost-n', String(n));
+    localStorage.setItem('lost-n2', String(n));
     showLost(n);
   } catch {
     // no number, no joke

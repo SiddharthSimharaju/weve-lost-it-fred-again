@@ -66,7 +66,7 @@ function json(res, status, body) {
 
 // ---- "Nth person lost it": one number per browser, handed out in order -----
 
-let visits = { count: 0, ids: {} }; // ids: random browser id -> its number
+let visits = { count: 99, ids: {} }; // the next visitor is the 100th person to lose it // ids: random browser id -> its number
 try {
   visits = { ...visits, ...JSON.parse(fs.readFileSync(VISITS, 'utf8')) };
 } catch {}
