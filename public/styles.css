@@ -1,0 +1,104 @@
+:root {
+  --bg: #fff;
+  --ink: #111;
+  --mute: #8a8a8a;
+  --line: #ececec;
+  --pill: #f3f3f3;
+  color-scheme: only light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 600px; margin: 0 auto; padding: 72px 24px 96px; }
+
+.head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; position: relative; padding-bottom: 12px; margin-bottom: 18px; min-height: 52px; }
+.rule { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
+h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.sub { color: var(--mute); margin-right: auto; }
+.lost { color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lede { margin: 0 0 28px; color: var(--mute); max-width: 46ch; }
+
+/* filters */
+.filters { display: grid; gap: 10px; margin-bottom: 36px; }
+.frow { display: grid; grid-template-columns: 76px 1fr; align-items: start; gap: 8px; }
+.flabel { color: var(--mute); font-size: 13px; padding-top: 5px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  font: inherit; font-size: 13px; line-height: 1;
+  padding: 7px 11px; border: 0; border-radius: 999px;
+  background: var(--pill); color: var(--ink); cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.pill:hover { background: #e8e8e8; }
+.pill[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.pill small { color: var(--mute); margin-left: 4px; font-size: 11px; }
+.pill[aria-pressed="true"] small { color: #aaa; }
+.pill:focus-visible, a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid #3b6cff; outline-offset: 2px; }
+
+/* list, modelled on benji.org */
+section { margin-bottom: 36px; }
+h2 { margin: 0 0 10px; font-size: 13px; font-weight: 500; color: var(--mute); }
+ul { list-style: none; margin: 0; padding: 0; }
+.line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 5px 0; }
+.line a { color: inherit; text-decoration: none; min-width: 0; }
+.line a:hover .name { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #bbb; }
+.name { font-weight: 500; }
+.note { color: var(--mute); }
+.when { color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.line.static .name { cursor: default; }
+.empty { color: var(--mute); padding: 8px 0 24px; }
+
+.banner { margin: 0 0 24px; padding: 10px 12px; border-radius: 10px; background: #fff7e6; color: #7a5a14; font-size: 13px; }
+.banner a { color: inherit; }
+
+.foot { margin-top: 56px; font-size: 12px; line-height: 1.7; color: #b5b5b5; }
+.foot a { color: #8a8a8a; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #ddd; }
+.foot a:hover { color: var(--ink); }
+
+@keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+section, .filters, .lede { animation: in .35s ease both; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+@media (max-width: 520px) {
+  main { padding: 40px 18px 72px; }
+  .frow { grid-template-columns: 1fr; gap: 4px; }
+  .flabel { padding-top: 0; }
+  .line { flex-direction: column; gap: 0; }
+}
+
+/* music toggle, in the heading row */
+.music {
+  flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0;
+  border: 0; background: none; color: var(--mute);
+  transition: color .15s;
+}
+.music svg { width: 20px; height: 20px; }
+.music:hover, .music[aria-pressed="true"] { color: var(--ink); }
+.music .ico-on { display: none; }
+.music[aria-pressed="true"] .ico-on { display: block; }
+.music[aria-pressed="true"] .ico-off { display: none; }
+.music:focus-visible { outline: 2px solid #3b6cff; outline-offset: 2px; }
+/* Spotify's player has to exist to play, but it stays out of sight. */
+#spotify-host { position: fixed; left: -400px; top: 0; width: 300px; height: 152px; opacity: 0.01; pointer-events: none; }
+
+/* events that already happened: crossed off, like a list */
+.done .name, .done .note, .done .when { color: #bdbdbd; text-decoration: line-through; text-decoration-color: #cfcfcf; }
+.done a:hover .name { text-decoration: line-through; }
+
+/* The pointer is a small spinning face. Once a mouse moves, the real cursor is hidden
+   everywhere (links, pills, text), so it can never turn into a hand or an arrow. */
+#face {
+  position: fixed; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  pointer-events: none; z-index: 2147483647; display: none; will-change: transform;
+}
+#face img { display: block; width: 100%; height: 100%; animation: spin 2.6s linear infinite; }
+html.face-on #face { display: block; }
+html.face-on, html.face-on * { cursor: none !important; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (pointer: coarse) { #face { display: none !important; } html.face-on, html.face-on * { cursor: auto !important; } }

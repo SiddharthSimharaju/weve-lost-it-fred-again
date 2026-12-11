@@ -1,0 +1,6 @@
+node_modules
+data/listings.json
+.env
+data/visits.json
+.vercel
+.env.local

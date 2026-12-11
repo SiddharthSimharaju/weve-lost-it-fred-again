@@ -1,0 +1,12 @@
+{
+  "name": "fred-tickets",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A calm board of Fred again.. ticket buy/sell posts from X, across India.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/parser.test.js && node test/headers.test.js"
+  },
+  "engines": { "node": ">=18" }
+}

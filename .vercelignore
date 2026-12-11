@@ -1,0 +1,7 @@
+data
+test
+scripts
+.env
+.env.local
+node_modules
+README.md
