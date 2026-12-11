@@ -3,6 +3,9 @@
 A calm, benji.org-style board of people buying and selling Fred again tickets on X.
 Filter by Selling/Buying, city and event date. Each row links to the original post.
 
+Not affiliated with Fred again.. or X. The posts themselves are not in this repo: bring your own X API
+token (see below) and it fetches them.
+
     npm start        # http://localhost:4747
     npm test         # parser tests
 

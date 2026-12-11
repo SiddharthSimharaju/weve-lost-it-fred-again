@@ -5,3 +5,4 @@ data/visits.json
 .vercel
 .env.local
 .env*.local
+.DS_Store
