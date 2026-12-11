@@ -5,6 +5,7 @@ let data = { listings: [], meta: {} };
 // Filters live in the URL so a filtered view can be shared.
 const params = new URLSearchParams(location.search);
 for (const k of Object.keys(state)) if (params.get(k)) state[k] = params.get(k);
+if (state.date === 'done') state.date = 'all';
 
 const fmtDate = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -20,7 +21,7 @@ function el(tag, attrs = {}, text) {
   return n;
 }
 
-const dateMatch = (l, value) => (value === 'all' ? true : value === 'done' ? l.done : l.eventDate === value && !l.done);
+const dateMatch = (l, value) => value === 'all' || l.eventDate === value;
 
 function matches(l, skip) {
   return (skip === 'type' || state.type === 'all' || l.type === state.type)
@@ -32,10 +33,10 @@ function matches(l, skip) {
 function renderPills(key, options) {
   const wrap = $(`[data-filter="${key}"] .pills`);
   wrap.replaceChildren();
-  for (const [value, label] of options) {
+  for (const [value, label, cls] of options) {
     const test = (l) => (key === 'date' ? dateMatch(l, value) : value === 'all' || l[key] === value);
     const count = data.listings.filter((l) => matches(l, key) && test(l)).length;
-    const b = el('button', { class: 'pill', type: 'button', 'aria-pressed': String(state[key] === value) }, label);
+    const b = el('button', { class: 'pill' + (cls ? ' ' + cls : ''), type: 'button', 'aria-pressed': String(state[key] === value) }, label);
     if (value !== 'all') b.append(el('small', {}, String(count)));
     b.addEventListener('click', () => {
       state[key] = value;
@@ -71,12 +72,14 @@ function section(heading, rows, cls) {
 
 function render() {
   const upcoming = data.listings.filter((l) => !l.done);
-  const anyDone = data.listings.some((l) => l.done);
   renderPills('type', [['all', 'All'], ['selling', 'Selling'], ['buying', 'Buying']]);
   const cities = data.meta.cities.filter((c) => data.listings.some((l) => l.city === c));
   renderPills('city', [['all', 'All cities'], ...cities.map((c) => [c, c])]);
-  const dates = [...new Set(upcoming.map((l) => l.eventDate).filter(Boolean))].sort();
-  renderPills('date', [['all', 'Any date'], ...dates.map((d) => [d, fmtDate(d)]), ...(anyDone ? [['done', 'Crossed off']] : [])]);
+  const uniq = (rows) => [...new Set(rows.map((l) => l.eventDate).filter(Boolean))];
+  const dates = uniq(upcoming).sort();
+  const pastDates = uniq(data.listings.filter((l) => l.done)).sort().reverse();
+  renderPills('date', [['all', 'Any date'], ...dates.map((d) => [d, fmtDate(d)]), ...pastDates.map((d) => [d, fmtDate(d), 'past'])]);
+  renderDateNote(pastDates);
 
   const list = $('#list');
   list.replaceChildren();
@@ -89,9 +92,24 @@ function render() {
     const group = shown.filter((l) => !l.done && l.type === type);
     if (group.length) list.append(section(heading, group));
   }
-  // Newest finished events first, grouped on their own so they don't crowd the live ones.
+  // Old tickets stay, but buried at the very bottom, newest first.
   const done = shown.filter((l) => l.done).sort((a, b) => b.eventDate.localeCompare(a.eventDate));
-  if (done.length) list.append(section('Crossed off', done, 'done'));
+  if (done.length) list.append(section('Earlier', done, 'done'));
+}
+
+// Picking a date that has already happened gets a little heckle, then the tickets below it.
+function renderDateNote(pastDates) {
+  const box = $('#dateNote');
+  if (!pastDates.includes(state.date)) {
+    box.hidden = true;
+    return;
+  }
+  const [y, m, d] = state.date.split('-').map(Number);
+  const ist = new Date(Date.now() + 5.5 * 3600000);
+  const days = Math.round((Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()) - Date.UTC(y, m - 1, d)) / 86400000);
+  const when = days <= 0 ? 'literally just ended' : days === 1 ? 'was yesterday' : `was ${days} days ago`;
+  box.replaceChildren(el('strong', {}, `Pretty early, huh? That show ${when}.`), el('span', {}, "Here's what people were buying and selling anyway."));
+  box.hidden = false;
 }
 
 function sync() {

@@ -36,6 +36,8 @@ h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
   transition: background .15s, color .15s;
 }
 .pill:hover { background: #e8e8e8; }
+.pill.past { color: #9a9a9a; }
+.pill.past[aria-pressed="true"] { color: #fff; }
 .pill[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .pill small { color: var(--mute); margin-left: 4px; font-size: 11px; }
 .pill[aria-pressed="true"] small { color: #aaa; }
@@ -102,3 +104,8 @@ html.face-on #face { display: block; }
 html.face-on, html.face-on * { cursor: none !important; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (pointer: coarse) { #face { display: none !important; } html.face-on, html.face-on * { cursor: auto !important; } }
+
+/* the heckle shown when a past date is picked */
+.datenote { margin: -14px 0 26px; display: grid; gap: 2px; animation: in .3s ease both; }
+.datenote strong { font-weight: 600; }
+.datenote span { color: var(--mute); }

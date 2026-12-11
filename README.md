@@ -15,11 +15,11 @@ endpoint once a day (`REFRESH_MINUTES`). It only asks for posts newer than the l
 and a restart does not trigger a fetch, so it reads as few posts as possible. Without a token the page shows
 clearly labelled sample rows.
 
-## Crossed off
+## Past dates
 
-A listing whose concert day has passed (or it is after 9pm IST on the day) keeps its date but gets
-crossed out, dimmed, in a "Crossed off" section at the bottom. It stays for 7 days. The "Crossed off"
-pill under Date shows only those.
+A listing whose concert day has passed (or it is after 9pm IST on the day) stays for 7 days, struck through
+and dimmed, buried at the bottom under "Earlier". Each past day also gets a plain date pill (e.g. "11 Dec");
+picking one shows a small heckle ("Pretty early, huh?") and that day's tickets below it.
 
 ## Visitor count
 
